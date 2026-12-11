@@ -1,0 +1,25 @@
+{
+  "name": "えいけん5きゅう クエスト",
+  "short_name": "えいけん5級",
+  "description": "こどもがゲーム感覚で楽しく学べる英検5級対策アプリ！単語・会話・ならべかえ・リスニング・ミニ模試に対応。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF2",
+  "theme_color": "#FF8A2B",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
