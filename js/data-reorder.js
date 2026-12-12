@@ -1,0 +1,107 @@
+// 英検5級 クエスト DX — ならべかえパズル（4ステージ × 20問 = 80問、大問3完全準拠）
+window.EIKEN5_REORDER = [
+  {
+    id: "reorder_1", island: "ruins", title: "きほんの ぶんづくり", subtitle: "Basic Sentences 1", icon: "🧱", color: "#8B5CF6",
+    boss: { name: "ブロックゴーレム", hp: 130, img: "bossGolem", quote: "ことばの ブロックを 正しく つみあげろ！" },
+    questions: [
+      { id: "r001", ja: "わたしは トムです。", words: ["I", "am", "Tom"], endMark: ".", explain: "「わたしは〜です」は I am 〜 の じゅんばん！" },
+      { id: "r002", ja: "これは わたしの ペンです。", words: ["This", "is", "my", "pen"], endMark: ".", explain: "This is の うしろに my pen を おこう！" },
+      { id: "r003", ja: "わたしは りんごが すきです。", words: ["I", "like", "apples"], endMark: ".", explain: "だれが（I）＋ どうする（like）＋ なにを（apples）！" },
+      { id: "r004", ja: "かれは わたしの ともだちです。", words: ["He", "is", "my", "friend"], endMark: ".", explain: "He is 〜（かれは〜です）＋ my friend！" },
+      { id: "r005", ja: "わたしは サッカーが できます。", words: ["I", "can", "play", "soccer"], endMark: ".", explain: "I can ＋ play ＋ soccer の じゅんばんだよ！" },
+      { id: "r006", ja: "あたらしい かばんを もっています。", words: ["I", "have", "a", "new", "bag"], endMark: ".", explain: "a new bag（ひとつの あたらしい かばん）で かたまりに！" },
+      { id: "r007", ja: "あの おおきな いぬを みて。", words: ["Look", "at", "that", "big", "dog"], endMark: ".", explain: "Look at（〜をみて）＋ that big dog！" },
+      { id: "r008", ja: "かのじょは えいごの せんせいです。", words: ["She", "is", "an", "English", "teacher"], endMark: ".", explain: "an English teacher で ひとつの かたまりだよ！" },
+      { id: "r009", ja: "わたしたちは こうえんで あそびます。", words: ["We", "play", "in", "the", "park"], endMark: ".", explain: "ばしょ（in the park）は ぶんの うしろに おくよ！" },
+      { id: "r010", ja: "わたしは すしが とても すきです。", words: ["I", "like", "sushi", "very", "much"], endMark: ".", explain: "very much（とても）は ぶんの さいごに おくよ！" },
+      { id: "r011", ja: "いっしょに ひるごはんを たべよう。", words: ["Let's", "eat", "lunch", "together"], endMark: ".", explain: "Let's ＋ eat lunch ＋ together（いっしょに）！" },
+      { id: "r012", ja: "きょうは とても あついです。", words: ["It", "is", "very", "hot", "today"], endMark: ".", explain: "てんき・きおんは It is 〜 から はじめるよ！" },
+      { id: "r013", ja: "ケンは ピアノを ひけません。", words: ["Ken", "cannot", "play", "the", "piano"], endMark: ".", explain: "がっきは play the piano！ cannot の うしろに つなげよう。" },
+      { id: "r014", ja: "わたしの いぬは はやく はしれます。", words: ["My", "dog", "can", "run", "fast"], endMark: ".", explain: "My dog ＋ can run ＋ fast の じゅんばん！" },
+      { id: "r015", ja: "あれは たかい やまです。", words: ["That", "is", "a", "high", "mountain"], endMark: ".", explain: "That is ＋ a high mountain！" },
+      { id: "r016", ja: "これは とても かわいい ねこです。", words: ["This", "is", "a", "very", "cute", "cat"], endMark: ".", explain: "a very cute cat の じゅんばんを おぼえよう！" },
+      { id: "r017", ja: "わたしは おんがくが すきでは ありません。", words: ["I", "don't", "like", "music"], endMark: ".", explain: "I don't like 〜 で「〜が すきじゃない」だよ！" },
+      { id: "r018", ja: "かれは とても せが たかいです。", words: ["He", "is", "very", "tall"], endMark: ".", explain: "He is ＋ very tall！" },
+      { id: "r019", ja: "わたしたちは にほん しゅっしんです。", words: ["We", "are", "from", "Japan"], endMark: ".", explain: "We are from 〜 で「わたしたちは〜しゅっしん」！" },
+      { id: "r020", ja: "また あした あいましょう。", words: ["See", "you", "tomorrow"], endMark: ".", explain: "See you tomorrow. は きまり文句だよ！" }
+    ]
+  },
+  {
+    id: "reorder_2", island: "ruins", title: "まいにちの せいかつ", subtitle: "Daily Life Sentences", icon: "🏡", color: "#EC4899",
+    boss: { name: "デイリースライム", hp: 140, img: "bossSlime", quote: "まいにちの できごとを えいごで ならべよう！" },
+    questions: [
+      { id: "r021", ja: "わたしは がっこうへ あるいて いきます。", words: ["I", "walk", "to", "school"], endMark: ".", explain: "walk to school で「がっこうへ あるいていく」！" },
+      { id: "r022", ja: "わたしは まいにち えいごを べんきょうします。", words: ["I", "study", "English", "every", "day"], endMark: ".", explain: "every day（まいにち）は ぶんの さいごに おくよ！" },
+      { id: "r023", ja: "わたしは 7じに おきます。", words: ["I", "get", "up", "at", "seven"], endMark: ".", explain: "get up（おきる）＋ at seven（7じに）！" },
+      { id: "r024", ja: "おとうさんは カレーを つくります。", words: ["My", "father", "makes", "curry"], endMark: ".", explain: "My father ＋ makes ＋ curry！" },
+      { id: "r025", ja: "わたしは バスで がっこうに いきます。", words: ["I", "go", "to", "school", "by", "bus"], endMark: ".", explain: "go to school ＋ by bus（バスで）！" },
+      { id: "r026", ja: "まいばん おんがくを ききます。", words: ["I", "listen", "to", "music", "every", "night"], endMark: ".", explain: "listen to music ＋ every night！" },
+      { id: "r027", ja: "いもうとは ねこを 2ひき かっています。", words: ["My", "sister", "has", "two", "cats"], endMark: ".", explain: "My sister ＋ has ＋ two cats！" },
+      { id: "r028", ja: "にちようびに こうえんへ いきます。", words: ["I", "go", "to", "the", "park", "on", "Sunday"], endMark: ".", explain: "ばしょ（to the park）＋ ようび（on Sunday）！" },
+      { id: "r029", ja: "おかあさんを てつだいます。", words: ["I", "help", "my", "mother"], endMark: ".", explain: "I ＋ help ＋ my mother！" },
+      { id: "r030", ja: "としょかんで ほんを よみます。", words: ["I", "read", "books", "in", "the", "library"], endMark: ".", explain: "read books ＋ in the library！" },
+      { id: "r031", ja: "あさごはんに パンを たべます。", words: ["I", "eat", "bread", "for", "breakfast"], endMark: ".", explain: "for breakfast（あさごはんに）を うしろに おくよ！" },
+      { id: "r032", ja: "わたしの たんじょうびは 4がつです。", words: ["My", "birthday", "is", "in", "April"], endMark: ".", explain: "My birthday is ＋ in April！" },
+      { id: "r033", ja: "トムは まいしゅう サッカーを します。", words: ["Tom", "plays", "soccer", "every", "week"], endMark: ".", explain: "Tom plays soccer ＋ every week！" },
+      { id: "r034", ja: "わたしは はるが いちばん すきです。", words: ["I", "like", "spring", "best"], endMark: ".", explain: "like 〜 best で「〜がいちばんすき」！" },
+      { id: "r035", ja: "つくえの うえに ほんが あります。", words: ["My", "book", "is", "on", "the", "desk"], endMark: ".", explain: "My book is ＋ on the desk！" },
+      { id: "r036", ja: "なつに プールで およぎます。", words: ["I", "swim", "in", "the", "pool", "in", "summer"], endMark: ".", explain: "ばしょ（in the pool）→ とき（in summer）の じゅんばん！" },
+      { id: "r037", ja: "おとうさんは きょう いそがしいです。", words: ["My", "father", "is", "busy", "today"], endMark: ".", explain: "My father is busy ＋ today！" },
+      { id: "r038", ja: "かのじょは うたが じょうずです。", words: ["She", "is", "a", "good", "singer"], endMark: ".", explain: "She is ＋ a good singer！" },
+      { id: "r039", ja: "おにいちゃんは ギターを ひきます。", words: ["My", "brother", "plays", "the", "guitar"], endMark: ".", explain: "My brother ＋ plays ＋ the guitar！" },
+      { id: "r040", ja: "わたしは かぞくが だいすきです。", words: ["I", "love", "my", "family"], endMark: ".", explain: "I ＋ love ＋ my family！" }
+    ]
+  },
+  {
+    id: "reorder_3", island: "ruins", title: "しつもんの ぶん", subtitle: "Yes/No Questions", icon: "❓", color: "#2DA8FF",
+    boss: { name: "クエスチョンドラゴン", hp: 145, img: "bossDragon", quote: "Do・Does・Can・Are の しつもんを くみたてろ！" },
+    questions: [
+      { id: "r041", ja: "あなたは ねこが すきですか？", words: ["Do", "you", "like", "cats"], endMark: "?", explain: "しつもんは Do you 〜? から はじめよう！" },
+      { id: "r042", ja: "あなたは およげますか？", words: ["Can", "you", "swim"], endMark: "?", explain: "「〜できますか？」は Can you 〜? だよ！" },
+      { id: "r043", ja: "ケンは テニスを しますか？", words: ["Does", "Ken", "play", "tennis"], endMark: "?", explain: "Ken（1人）の しつもんは Does から はじまるよ！" },
+      { id: "r044", ja: "あなたは せいとですか？", words: ["Are", "you", "a", "student"], endMark: "?", explain: "Are you ＋ a student? の じゅんばん！" },
+      { id: "r045", ja: "これは あなたの かばんですか？", words: ["Is", "this", "your", "bag"], endMark: "?", explain: "Is this ＋ your bag? だよ！" },
+      { id: "r046", ja: "バナナは ほしいですか？", words: ["Do", "you", "want", "a", "banana"], endMark: "?", explain: "Do you want ＋ a banana?！" },
+      { id: "r047", ja: "にほんごを はなせますか？", words: ["Can", "you", "speak", "Japanese"], endMark: "?", explain: "Can you ＋ speak Japanese?！" },
+      { id: "r048", ja: "あなたは じょうぎを もっていますか？", words: ["Do", "you", "have", "a", "ruler"], endMark: "?", explain: "Do you have ＋ a ruler?！" },
+      { id: "r049", ja: "かれは あなたの おにいちゃんですか？", words: ["Is", "he", "your", "brother"], endMark: "?", explain: "Is he ＋ your brother?！" },
+      { id: "r050", ja: "ミカは ピアノを ひけますか？", words: ["Can", "Mika", "play", "the", "piano"], endMark: "?", explain: "Can Mika ＋ play the piano?！" },
+      { id: "r051", ja: "おなかが すいていますか？", words: ["Are", "you", "hungry"], endMark: "?", explain: "Are you ＋ hungry?！" },
+      { id: "r052", ja: "ユミは りんごが すきですか？", words: ["Does", "Yumi", "like", "apples"], endMark: "?", explain: "Does Yumi ＋ like apples?！" },
+      { id: "r053", ja: "あなたの ペンを つかっても いいですか？", words: ["Can", "I", "use", "your", "pen"], endMark: "?", explain: "Can I use ＋ your pen?（つかってもいい？）！" },
+      { id: "r054", ja: "あなたは とうきょうに すんでいますか？", words: ["Do", "you", "live", "in", "Tokyo"], endMark: "?", explain: "Do you live ＋ in Tokyo?！" },
+      { id: "r055", ja: "かのじょは せんせいですか？", words: ["Is", "she", "a", "teacher"], endMark: "?", explain: "Is she ＋ a teacher?！" },
+      { id: "r056", ja: "おみずを いただけますか？", words: ["Can", "I", "have", "some", "water"], endMark: "?", explain: "Can I have some water? は よくつかう フレーズ！" },
+      { id: "r057", ja: "トムは いぬを かっていますか？", words: ["Does", "Tom", "have", "a", "dog"], endMark: "?", explain: "Does の ときは has じゃなくて have だよ！" },
+      { id: "r058", ja: "あなたは サッカーぶですか？", words: ["Are", "you", "in", "the", "soccer", "club"], endMark: "?", explain: "in the soccer club で「サッカーぶに はいっている」！" },
+      { id: "r059", ja: "きょうは さむいですか？", words: ["Is", "it", "cold", "today"], endMark: "?", explain: "Is it cold ＋ today?！" },
+      { id: "r060", ja: "わたしを てつだって くれますか？", words: ["Can", "you", "help", "me"], endMark: "?", explain: "Can you help me?（てつだってくれる？）！" }
+    ]
+  },
+  {
+    id: "reorder_4", island: "ruins", title: "ぎもんし・おねがい・いま", subtitle: "Wh-Questions & Commands", icon: "🎯", color: "#F59E0B",
+    boss: { name: "パズルキング【遺跡ボス】", hp: 165, img: "bossGolem", isAreaBoss: true, quote: "パズル遺跡の ボスだ！さいこうの ぶんづくりを みせてみろ！" },
+    questions: [
+      { id: "r061", ja: "あなたは なんさいですか？", words: ["How", "old", "are", "you"], endMark: "?", explain: "How old ＋ are you?！" },
+      { id: "r062", ja: "いま なんじですか？", words: ["What", "time", "is", "it", "now"], endMark: "?", explain: "What time is it ＋ now?！" },
+      { id: "r063", ja: "わたしの かばんは どこですか？", words: ["Where", "is", "my", "bag"], endMark: "?", explain: "Where ＋ is ＋ my bag?！" },
+      { id: "r064", ja: "あの おとこのこは だれですか？", words: ["Who", "is", "that", "boy"], endMark: "?", explain: "Who ＋ is ＋ that boy?！" },
+      { id: "r065", ja: "これは だれの ほんですか？", words: ["Whose", "book", "is", "this"], endMark: "?", explain: "Whose book（だれの ほん）＋ is this?！" },
+      { id: "r066", ja: "あなたは どこ しゅっしんですか？", words: ["Where", "are", "you", "from"], endMark: "?", explain: "Where are you from? を そのまま おぼえよう！" },
+      { id: "r067", ja: "いま なにを していますか？", words: ["What", "are", "you", "doing", "now"], endMark: "?", explain: "What ＋ are you doing ＋ now?！" },
+      { id: "r068", ja: "まどを あけて ください。", words: ["Please", "open", "the", "window"], endMark: ".", explain: "Please ＋ open the window.！" },
+      { id: "r069", ja: "ここで はしらないで ください。", words: ["Don't", "run", "here"], endMark: ".", explain: "Don't ＋ run ＋ here.！" },
+      { id: "r070", ja: "えんぴつを なんぼん もっていますか？", words: ["How", "many", "pencils", "do", "you", "have"], endMark: "?", explain: "How many pencils ＋ do you have?！" },
+      { id: "r071", ja: "いちばん すきな いろは なんですか？", words: ["What", "is", "your", "favorite", "color"], endMark: "?", explain: "What is ＋ your favorite color?！" },
+      { id: "r072", ja: "あなたの たんじょうびは いつですか？", words: ["When", "is", "your", "birthday"], endMark: "?", explain: "When ＋ is ＋ your birthday?！" },
+      { id: "r073", ja: "この りんごは いくらですか？", words: ["How", "much", "is", "this", "apple"], endMark: "?", explain: "How much ＋ is ＋ this apple?！" },
+      { id: "r074", ja: "きょうは なんようびですか？", words: ["What", "day", "is", "it", "today"], endMark: "?", explain: "What day is it ＋ today?！" },
+      { id: "r075", ja: "ケンは いま ほんを よんでいます。", words: ["Ken", "is", "reading", "a", "book", "now"], endMark: ".", explain: "Ken is reading a book ＋ now.！" },
+      { id: "r076", ja: "この いすに すわって ください。", words: ["Please", "sit", "on", "this", "chair"], endMark: ".", explain: "Please sit ＋ on this chair.！" },
+      { id: "r077", ja: "としょかんでは しずかに してください。", words: ["Be", "quiet", "in", "the", "library"], endMark: ".", explain: "Be quiet ＋ in the library.！" },
+      { id: "r078", ja: "どうやって がっこうに いきますか？", words: ["How", "do", "you", "go", "to", "school"], endMark: "?", explain: "How ＋ do you go to school?！" },
+      { id: "r079", ja: "おかあさんは いま りょうりを しています。", words: ["Mom", "is", "cooking", "dinner", "now"], endMark: ".", explain: "Mom is cooking dinner ＋ now.！" },
+      { id: "r080", ja: "なんの スポーツが すきですか？", words: ["What", "sport", "do", "you", "like"], endMark: "?", explain: "What sport ＋ do you like?！" }
+    ]
+  }
+];

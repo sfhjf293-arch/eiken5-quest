@@ -1,17 +1,28 @@
-const CACHE_NAME = "eiken5-quest-v2";
+const CACHE_NAME = "eiken5-quest-v3-dx";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./css/style.css",
-  "./js/data.js",
+  "./js/data-meta.js",
+  "./js/data-vocab.js",
+  "./js/data-grammar.js",
+  "./js/data-reorder.js",
+  "./js/data-listening.js",
   "./js/sound.js",
+  "./js/action-bubble.js",
   "./js/app.js",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-preview.jpg",
-  "./icons/mascot-cheer.jpg"
+  "./icons/mascot-cheer.jpg",
+  "./assets/world-map.jpg",
+  "./assets/boss-slime.jpg",
+  "./assets/boss-dragon.jpg",
+  "./assets/boss-golem.jpg",
+  "./assets/boss-phoenix.jpg",
+  "./assets/gacha-chest.jpg"
 ];
 
 self.addEventListener("install", (event) => {
