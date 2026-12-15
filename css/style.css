@@ -231,6 +231,7 @@ button, input { font-family: inherit; }
 .aura-au_leaf { background: radial-gradient(circle, #BBF7D0 30%, transparent 72%); animation: pulseSoft 2.4s infinite; }
 .aura-au_fire { background: radial-gradient(circle, #FDBA74 35%, rgba(239,68,68,0.3) 65%, transparent 76%); animation: pulseSoft 1.8s infinite; }
 .aura-au_thunder { background: radial-gradient(circle, #FEF08A 35%, rgba(56,189,248,0.4) 65%, transparent 78%); animation: pulseSoft 1.4s infinite; }
+.aura-au_chameleon { background: conic-gradient(#22C55E, #0EA5E9, #F59E0B, #EC4899, #22C55E); filter: blur(4px); animation: spinSlow 4.5s linear infinite; }
 .aura-au_rainbow { background: conic-gradient(#FF6B6B, #FFD93D, #6BCB77, #4D96FF, #B983FF, #FF6B6B); filter: blur(4px); animation: spinSlow 5s linear infinite; }
 .aura-au_galaxy { background: conic-gradient(#312E81, #7C3AED, #EC4899, #38BDF8, #312E81); filter: blur(3px); animation: spinSlow 4s linear infinite; }
 
@@ -588,6 +589,10 @@ button, input { font-family: inherit; }
 }
 .arcade-card:active { transform: translateY(3px); }
 
+.arcade-chameleon {
+  background: linear-gradient(135deg, #10B981 0%, #059669 55%, #0D9488 100%);
+  box-shadow: 0 5px 0 #047857;
+}
 .arcade-bubble {
   background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
   box-shadow: 0 5px 0 #1D4ED8;
@@ -615,11 +620,82 @@ button, input { font-family: inherit; }
   justify-content: center;
   font-size: 30px;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.arcade-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
 }
 
 .arcade-title { font-size: 16px; font-weight: 900; margin-bottom: 3px; }
 .arcade-desc { font-size: 12px; font-weight: 700; opacity: 0.94; line-height: 1.35; }
 .arcade-meta { margin-top: 6px; font-size: 11px; font-weight: 900; background: rgba(0, 0, 0, 0.18); display: inline-block; padding: 3px 9px; border-radius: 99px; }
+
+#chameleon-canvas {
+  width: 100%;
+  height: 365px;
+  display: block;
+  touch-action: none;
+}
+
+.balance-bar {
+  width: 100%;
+  border: 2px solid #F5D491;
+  background: linear-gradient(90deg, #FFFBEB, #FEF3C7);
+  border-radius: 16px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+}
+.balance-bar:active { transform: scale(0.98); }
+
+.choice-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.choice-pill-btn {
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 9px 8px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.12s ease;
+}
+
+.choice-pill-btn.active {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+  color: var(--orange-dark);
+  box-shadow: 0 3px 0 #F2BE86;
+}
+
+.choice-pill-btn.coin-active {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-dark);
+  box-shadow: 0 3px 0 #EAB308;
+}
 
 /* RPG Battle Arena */
 .battle-arena {
@@ -1011,6 +1087,8 @@ button, input { font-family: inherit; }
   align-items: center;
   gap: 5px;
   box-shadow: 0 3px 0 #9CD6FF;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .audio-btn:active { transform: translateY(2px); }
 .audio-btn.slow { border-color: #B7EDC9; background: var(--green-soft); color: var(--green-dark); box-shadow: 0 3px 0 #9CE1B4; }

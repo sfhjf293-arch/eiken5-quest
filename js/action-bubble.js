@@ -20,7 +20,7 @@
       }
     },
 
-    start({ canvas, words, onHudUpdate, onPromptUpdate, onFinish, sound }) {
+    start({ canvas, words, coinMult = 1, onHudUpdate, onPromptUpdate, onFinish, sound }) {
       this.stop();
       const ctx = canvas.getContext("2d");
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -163,10 +163,11 @@
           const dy = y - b.y;
           if (dx * dx + dy * dy <= (b.r + 12) * (b.r + 12)) {
             if (b.isBonus) {
-              state.coins += 15;
+              const bonusGain = Math.round(15 * coinMult);
+              state.coins += bonusGain;
               state.score += 150;
               spawnBurst(b.x, b.y, "#FACC15", 22);
-              addFloat(b.x, b.y, "+15🪙 BONUS!", "#B45309");
+              addFloat(b.x, b.y, `+${bonusGain}🪙 BONUS!`, "#B45309");
               if (sound) sound.coin();
               state.bubbles.splice(i, 1);
               if (onHudUpdate) onHudUpdate(state);
@@ -178,7 +179,7 @@
               if (state.combo > state.maxCombo) state.maxCombo = state.combo;
               const isFever = performance.now() < state.feverUntil;
               const pts = (100 + Math.min(state.combo, 10) * 20) * (isFever ? 2 : 1);
-              const coinGain = isFever ? 8 : 5;
+              const coinGain = Math.round((isFever ? 8 : 5) * coinMult);
               state.score += pts;
               state.coins += coinGain;
 

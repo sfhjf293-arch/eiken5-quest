@@ -34,6 +34,7 @@ window.EIKEN5_META = {
     { id: "hat_ribbon", slot: "hat", name: "きらきら リボン", emoji: "🎀", price: 90, atkBonus: 5, desc: "とっても かわいい！こうげき力 +5" },
     { id: "hat_wizard", slot: "hat", name: "まほうつかいの ぼうし", emoji: "🧙", price: 180, atkBonus: 10, desc: "えいごまほうが つよくなる！こうげき力 +10" },
     { id: "hat_grad", slot: "hat", name: "はかせの ぼうし", emoji: "🎓", price: 240, atkBonus: 14, desc: "かしこさ アップ！こうげき力 +14" },
+    { id: "hat_chameleon", slot: "hat", name: "カメレオン ぼうし", emoji: "🦎", price: 320, atkBonus: 18, desc: "いろが かわる！？こうげき力 +18" },
     { id: "hat_crown", slot: "hat", name: "でんせつの おうかん", emoji: "👑", price: 450, atkBonus: 25, desc: "えいけんマスターの あかし！こうげき力 +25" },
     // もちもの (weapon)
     { id: "wp_none", slot: "weapon", name: "すで（なし）", emoji: "✨", price: 0, atkBonus: 0, desc: "きほんの スタイル！" },
@@ -47,11 +48,26 @@ window.EIKEN5_META = {
     { id: "au_leaf", slot: "aura", name: "もりの そよかぜ", emoji: "🍃", price: 100, atkBonus: 5, desc: "さわやかな みどりの ひかり！こうげき力 +5" },
     { id: "au_fire", slot: "aura", name: "もえる ほのお", emoji: "🔥", price: 200, atkBonus: 12, desc: "あつい こんじょう！こうげき力 +12" },
     { id: "au_thunder", slot: "aura", name: "いなずま スパーク", emoji: "⚡", price: 280, atkBonus: 18, desc: "スピード ばつぐん！こうげき力 +18" },
+    { id: "au_chameleon", slot: "aura", name: "カメレオン へんしんオーラ", emoji: "🦎", price: 350, atkBonus: 22, desc: "ジャングルの ぎたいパワー！こうげき力 +22" },
     { id: "au_rainbow", slot: "aura", name: "にじいろ オーラ", emoji: "🌈", price: 420, atkBonus: 26, desc: "7いろに かがやく！こうげき力 +26" },
     { id: "au_galaxy", slot: "aura", name: "でんせつの ぎんが", emoji: "🌌", price: 600, atkBonus: 35, desc: "うちゅうレベルの かがやき！こうげき力 +35" }
   ],
 
-  // おたからガチャカード（全36種：N 16 / R 10 / SR 6 / UR 4 — 各カードに英検5級フレーズ＆発音付き！）
+  bossDifficulties: [
+    { id: "easy", label: "やさしい", emoji: "🐣", hpMult: 0.7, enemyAtk: 12, rewardMult: 1.0, desc: "HPひくめ・サクサク たおせる" },
+    { id: "normal", label: "ふつう", emoji: "⚔️", hpMult: 1.0, enemyAtk: 20, rewardMult: 1.0, desc: "ちょうどいい バランス" },
+    { id: "hard", label: "つよい", emoji: "🔥", hpMult: 1.5, enemyAtk: 30, rewardMult: 1.4, desc: "HP1.5倍！ほうしゅう 1.4倍" },
+    { id: "extreme", label: "げきむず", emoji: "💀", hpMult: 2.2, enemyAtk: 42, rewardMult: 2.0, desc: "HP2.2倍!! ほうしゅう 2倍!!" }
+  ],
+
+  coinMultipliers: [
+    { value: 1, label: "1倍 (ふつう)" },
+    { value: 2, label: "2倍 (おおめ)" },
+    { value: 3, label: "3倍 (ざくざく)" },
+    { value: 5, label: "5倍 (おまつり!)" }
+  ],
+
+  // おたからガチャカード（全37種：N 16 / R 10 / SR 6 / UR 5 — 各カードに英検5級フレーズ＆発音付き！）
   gachaCards: [
     // N (16)
     { id: "gc01", rarity: "N", emoji: "🐶", name: "げんきな コイヌ", en: "Good morning!", ja: "おはよう！" },
@@ -88,11 +104,12 @@ window.EIKEN5_META = {
     { id: "gc30", rarity: "SR", emoji: "🦄", name: "スター ユニコーン", en: "Believe in yourself!", ja: "じぶんを しんじて！" },
     { id: "gc31", rarity: "SR", emoji: "🏰", name: "まほうの おしろ", en: "Welcome to our castle!", ja: "わたしたちの おしろへ ようこそ！" },
     { id: "gc32", rarity: "SR", emoji: "🌟", name: "ながれぼしの かけら", en: "Dreams come true!", ja: "ゆめは かなうよ！" },
-    // UR (4)
+    // UR (5)
     { id: "gc33", rarity: "UR", emoji: "🦉", name: "でんせつの 勇者ホーくん", en: "I am an Eiken Grade 5 Hero!", ja: "ぼくは えいけん5きゅう ヒーローだ！" },
     { id: "gc34", rarity: "UR", emoji: "🔥", name: "キング ファイアドラゴン", en: "Nothing is impossible!", ja: "ふかのうな ことなんて ない！" },
     { id: "gc35", rarity: "UR", emoji: "🦅", name: "てんくうの サンダーフェニックス", en: "Fly high into the sky!", ja: "おおぞらへ たかく はばたけ！" },
-    { id: "gc36", rarity: "UR", emoji: "👑", name: "えいけん5きゅう グランドクラウン", en: "Congratulations! You passed!", ja: "おめでとう！ごうかくだ！" }
+    { id: "gc36", rarity: "UR", emoji: "👑", name: "えいけん5きゅう グランドクラウン", en: "Congratulations! You passed!", ja: "おめでとう！ごうかくだ！" },
+    { id: "gc37", rarity: "UR", emoji: "🦎", name: "レインボー カメレオン王", en: "Change your colors and shine!", ja: "じぶんの いろに かわって かがやけ！" }
   ],
 
   // じっせき（達成するとコイン報酬！）
@@ -102,13 +119,15 @@ window.EIKEN5_META = {
     { id: "a03", emoji: "🔥", name: "5れんぞく コンボ", desc: "5もん れんぞく せいかい", reward: 60, check: (s) => s.bestCombo >= 5 },
     { id: "a04", emoji: "⚡", name: "10れんぞく コンボ", desc: "10もん れんぞく せいかい", reward: 120, check: (s) => s.bestCombo >= 10 },
     { id: "a05", emoji: "💎", name: "パーフェクト！", desc: "ステージで 100% せいかい", reward: 80, check: (s) => s.perfectClears >= 1 },
+    { id: "a25", emoji: "🦎", name: "カメレオン ハンター", desc: "カメレオン・キャッチで 600てん いじょう", reward: 90, check: (s) => (s.highScores?.chameleon || 0) >= 600 },
+    { id: "a26", emoji: "🌈", name: "カメレオン マスター", desc: "カメレオン・キャッチで 1800てん いじょう", reward: 200, check: (s) => (s.highScores?.chameleon || 0) >= 1800 },
     { id: "a06", emoji: "🫧", name: "バブル ハンター", desc: "バブルアクションで 500てん いじょう", reward: 80, check: (s) => (s.highScores?.bubble || 0) >= 500 },
     { id: "a07", emoji: "🫧", name: "バブル マスター", desc: "バブルアクションで 1500てん いじょう", reward: 160, check: (s) => (s.highScores?.bubble || 0) >= 1500 },
     { id: "a08", emoji: "⏱️", name: "スピード ランナー", desc: "60びょうアタックで 8もん いじょう せいかい", reward: 90, check: (s) => (s.highScores?.speed || 0) >= 8 },
     { id: "a09", emoji: "⏱️", name: "おんそく ヒーロー", desc: "60びょうアタックで 15もん いじょう せいかい", reward: 180, check: (s) => (s.highScores?.speed || 0) >= 15 },
     { id: "a10", emoji: "🎁", name: "はじめての ガチャ", desc: "おたからガチャを 1かい まわす", reward: 50, check: (s) => (s.gachaPulls || 0) >= 1 },
     { id: "a11", emoji: "🃏", name: "カード コレクター", desc: "ガチャカードを 10しゅるい あつめる", reward: 150, check: (s) => (s.ownedCards || []).length >= 10 },
-    { id: "a12", emoji: "🌈", name: "UR でんせつゲット！", desc: "レア度 UR の カードを てにいれる", reward: 200, check: (s) => (s.ownedCards || []).some((id) => ["gc33", "gc34", "gc35", "gc36"].includes(id)) },
+    { id: "a12", emoji: "🌈", name: "UR でんせつゲット！", desc: "レア度 UR の カードを てにいれる", reward: 200, check: (s) => (s.ownedCards || []).some((id) => ["gc33", "gc34", "gc35", "gc36", "gc37"].includes(id)) },
     { id: "a13", emoji: "🎩", name: "おしゃれ デビュー", desc: "ショップで そうびを 1つ かう", reward: 60, check: (s) => (s.ownedShop || []).length >= 4 },
     { id: "a14", emoji: "🎓", name: "ミニもし ごうかく", desc: "ほんばんミニもしで ごうかくする", reward: 120, check: (s) => s.mockPassed >= 1 },
     { id: "a15", emoji: "👑", name: "グランドもし ごうかく", desc: "20もん グランドもしで ごうかくする", reward: 250, check: (s) => (s.grandMockPassed || 0) >= 1 },

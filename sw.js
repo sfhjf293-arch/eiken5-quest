@@ -1,4 +1,4 @@
-const CACHE_NAME = "eiken5-quest-v3-dx";
+const CACHE_NAME = "eiken5-quest-v4-chameleon";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const ASSETS = [
   "./js/data-listening.js",
   "./js/sound.js",
   "./js/action-bubble.js",
+  "./js/action-chameleon.js",
   "./js/app.js",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
@@ -22,7 +23,8 @@ const ASSETS = [
   "./assets/boss-dragon.jpg",
   "./assets/boss-golem.jpg",
   "./assets/boss-phoenix.jpg",
-  "./assets/gacha-chest.jpg"
+  "./assets/gacha-chest.jpg",
+  "./assets/chameleon-hero.jpg"
 ];
 
 self.addEventListener("install", (event) => {

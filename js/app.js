@@ -9,6 +9,7 @@
   const SOUND = window.SoundEngine;
   const ASSETS = window.EIKEN5_ASSETS || {};
   const BUBBLE = window.BubbleActionGame;
+  const CHAMELEON = window.ChameleonActionGame;
 
   function getTodayKey() {
     const d = new Date();
@@ -29,7 +30,7 @@
       grandMockPassed: 0,
       perfectClears: 0,
       gachaPulls: 0,
-      highScores: { bubble: 0, speed: 0 },
+      highScores: { bubble: 0, speed: 0, chameleon: 0 },
       stageRecords: {},
       wrongIds: [],
       ownedShop: ["hat_none", "wp_none", "au_none"],
@@ -52,7 +53,9 @@
       settings: {
         sfx: true,
         tts: true,
-        questionsPerRun: 6
+        questionsPerRun: 6,
+        bossDifficulty: "normal",
+        coinMultiplier: 1
       }
     };
   }
@@ -114,7 +117,7 @@
     shopSubTab: "equip", // equip | achieve
     shopSlot: "hat", // hat | weapon | aura
     gachaSubTab: "pull", // pull | cards
-    screen: "tabs", // tabs | game | bubble | speed | result
+    screen: "tabs", // tabs | game | bubble | chameleon | speed | result
     session: null,
     speedState: null,
     bubblePrompt: null,
@@ -123,6 +126,7 @@
     gachaResultCards: null,
     gachaSpinning: false,
     modalCard: null,
+    balanceModal: false,
     confirmReset: false
   };
 
@@ -134,7 +138,17 @@
       speedTimerId = null;
     }
     if (BUBBLE) BUBBLE.stop();
+    if (CHAMELEON) CHAMELEON.stop();
     SOUND.stopSpeech();
+  }
+
+  function getBossDiff() {
+    return (META.bossDifficulties || []).find((d) => d.id === save.settings.bossDifficulty)
+      || META.bossDifficulties[1];
+  }
+
+  function getCoinMult() {
+    return Number(save.settings.coinMultiplier) || 1;
   }
 
   // --- ユーティリティ ---
@@ -190,11 +204,13 @@
 
   function checkDailyMissions() {
     let bonusCoins = 0;
+    const mult = getCoinMult();
     getDailyMissions().forEach((m) => {
       if (m.cur >= m.goal && !save.daily.claimed[m.id]) {
         save.daily.claimed[m.id] = true;
-        save.coins += m.rewardCoins;
-        bonusCoins += m.rewardCoins;
+        const gain = Math.round(m.rewardCoins * mult);
+        save.coins += gain;
+        bonusCoins += gain;
       }
     });
     return bonusCoins;
@@ -347,8 +363,10 @@
       questions = shuffle(st.questions).slice(0, count).map((q) => buildListeningQuestion(q, stageId));
     }
 
+    const diff = getBossDiff();
     const bossInfo = st.boss || { name: "えいごスライム", hp: 120, img: "bossSlime", quote: "しょうぶだ！" };
-    const scaledHp = Math.max(bossInfo.hp, Math.round(getPlayerAtk() * count * 0.85));
+    const baseHp = Math.max(bossInfo.hp, Math.round(getPlayerAtk() * count * 0.85));
+    const scaledHp = Math.round(baseHp * diff.hpMult);
 
     launchRpgSession({
       mode: st.category,
@@ -356,6 +374,7 @@
       title: st.title,
       questions,
       boss: { ...bossInfo, maxHp: scaledHp, hp: scaledHp },
+      diff,
       isMock: false,
       isGrandMock: false,
       isReview: false
@@ -376,8 +395,9 @@
     const rPick = shuffle(REORDER.flatMap((s) => s.questions.map((q) => ({ q, sid: s.id })))).slice(0, rN).map((x) => buildReorderQuestion(x.q, x.sid));
     const lPick = shuffle(LISTENING.flatMap((s) => s.questions.map((q) => ({ q, sid: s.id })))).slice(0, lN).map((x) => buildListeningQuestion(x.q, x.sid));
 
+    const diff = getBossDiff();
     const total = vN + gN + rN + lN;
-    const hp = Math.round(getPlayerAtk() * total * 0.72);
+    const hp = Math.round(getPlayerAtk() * total * 0.72 * diff.hpMult);
     launchRpgSession({
       mode: "mock",
       stageId: isGrand ? "grand_mock" : "mini_mock",
@@ -390,6 +410,7 @@
         hp,
         quote: isGrand ? "えいけん5きゅう ごうかくの ちからを みせろ！" : "60%いじょうで ごうかくだ！"
       },
+      diff,
       isMock: true,
       isGrandMock: isGrand,
       isReview: false
@@ -402,13 +423,15 @@
     SOUND.pop();
     const qs = shuffle(save.wrongIds).slice(0, 10).map(findQuestionByKey).filter(Boolean);
     if (!qs.length) return;
-    const hp = Math.round(getPlayerAtk() * qs.length * 0.8);
+    const diff = getBossDiff();
+    const hp = Math.round(getPlayerAtk() * qs.length * 0.8 * diff.hpMult);
     launchRpgSession({
       mode: "review",
       stageId: "review_mode",
       title: "🔥 にがて リベンジ道場",
       questions: qs,
       boss: { name: "にがて ゴースト", img: "bossGolem", maxHp: hp, hp, quote: "にがてを ぜんぶ やっつけろ！" },
+      diff,
       isMock: false,
       isGrandMock: false,
       isReview: true
@@ -501,6 +524,8 @@
 
   function recordRpgAnswer(q, isCorrect) {
     const s = ui.session;
+    const diff = s.diff || getBossDiff();
+    const coinMult = getCoinMult();
     s.answered = true;
     s.isCorrect = isCorrect;
 
@@ -533,8 +558,9 @@
         s.skillCharge = Math.min(100, s.skillCharge + 34);
       }
 
-      const xpGain = 14 + Math.min(s.combo - 1, 5) * 4;
-      const coinGain = (isCrit ? 14 : 9) + Math.min(s.combo - 1, 5) * 2;
+      const xpGain = Math.round((14 + Math.min(s.combo - 1, 5) * 4) * diff.rewardMult);
+      const baseCoins = (isCrit ? 14 : 9) + Math.min(s.combo - 1, 5) * 2;
+      const coinGain = Math.round(baseCoins * coinMult * diff.rewardMult);
       s.earnedXp += xpGain;
       s.earnedCoins += coinGain;
       save.xp += xpGain;
@@ -555,7 +581,7 @@
       s.combo = 0;
       s.lastDmg = null;
       s.arenaShake = true;
-      s.playerHp = Math.max(10, s.playerHp - 22);
+      s.playerHp = Math.max(5, s.playerHp - diff.enemyAtk);
       if (!save.wrongIds.includes(q.key)) save.wrongIds.push(q.key);
       SOUND.wrong();
     }
@@ -595,14 +621,17 @@
 
   function finishRpgSession() {
     const s = ui.session;
+    const diff = s.diff || getBossDiff();
+    const coinMult = getCoinMult();
     const total = s.questions.length;
     const pct = Math.round((s.correctCount / total) * 100);
     const starsEarned = pct === 100 ? 3 : pct >= 80 ? 2 : pct >= 60 ? 1 : 0;
-    const bossDefeated = s.boss.hp <= 0 || pct >= 60;
+    const bossDefeated = s.boss.hp <= 0 || (diff.id === "easy" && pct >= 60) || (diff.id === "normal" && pct >= 60);
 
     let clearBonusCoins = 0;
     if (bossDefeated) {
-      clearBonusCoins = s.isGrandMock ? 180 : s.isMock ? 90 : s.boss.isAreaBoss ? 80 : 35;
+      const baseClear = s.isGrandMock ? 180 : s.isMock ? 90 : s.boss.isAreaBoss ? 80 : 35;
+      clearBonusCoins = Math.round(baseClear * coinMult * diff.rewardMult);
       save.coins += clearBonusCoins;
     }
 
@@ -665,9 +694,11 @@
     setTimeout(() => {
       const canvas = document.getElementById("bubble-canvas");
       if (!canvas) return;
+      const mult = getCoinMult();
       BUBBLE.start({
         canvas,
         words: ALL_VOCAB_WORDS,
+        coinMult: mult,
         sound: SOUND,
         onPromptUpdate: (target) => {
           ui.bubblePrompt = target;
@@ -710,7 +741,7 @@
           const isNewBest = res.score > (save.highScores.bubble || 0);
           if (isNewBest) save.highScores.bubble = res.score;
           const bonusXp = Math.round(res.score / 12) + 20;
-          const totalCoins = res.coins + Math.round(res.score / 40);
+          const totalCoins = res.coins + Math.round((res.score / 40) * mult);
           save.xp += bonusXp;
           save.coins += totalCoins;
           save.daily.actionPlayed = (save.daily.actionPlayed || 0) + 1;
@@ -726,6 +757,87 @@
             rank,
             isNewBest,
             popped: res.popped,
+            maxCombo: res.maxCombo,
+            earnedXp: bonusXp,
+            earnedCoins: totalCoins + missionCoins,
+            missionCoins,
+            starsEarned: rank === "S" ? 3 : rank === "A" ? 2 : 1
+          };
+          ui.screen = "result";
+          render();
+          SOUND.fanfare();
+          launchConfetti();
+        }
+      });
+    }, 60);
+  }
+
+  // --- アクション①-B：🦎 えいご カメレオン・キャッチ！ ---
+  function startChameleonAction() {
+    stopAllTimers();
+    SOUND.unlock();
+    SOUND.pop();
+    ui.screen = "chameleon";
+    render();
+
+    setTimeout(() => {
+      const canvas = document.getElementById("chameleon-canvas");
+      if (!canvas || !CHAMELEON) return;
+      const mult = getCoinMult();
+      CHAMELEON.start({
+        canvas,
+        words: ALL_VOCAB_WORDS,
+        coinMult: mult,
+        sound: SOUND,
+        onPromptUpdate: (target) => {
+          const el = document.getElementById("chameleon-target-box");
+          if (el && target) {
+            el.innerHTML = `
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:34px;">${target.emoji}</span>
+                <div>
+                  <div style="font-size:11px;font-weight:800;color:var(--green-dark);">この えいたんごの ムシを シタで キャッチ！</div>
+                  <div style="font-size:20px;font-weight:900;color:var(--text);">${esc(target.ja)}</div>
+                </div>
+              </div>
+              <button id="btn-cham-speak" class="audio-btn">🔊 きく</button>
+            `;
+            const sp = document.getElementById("btn-cham-speak");
+            if (sp) sp.onclick = () => SOUND.speak(target.en, { rate: 0.92, force: true });
+          }
+        },
+        onHudUpdate: (st) => {
+          const hudEl = document.getElementById("chameleon-hud-strip");
+          if (hudEl) {
+            const isFev = performance.now() < st.feverUntil;
+            hudEl.innerHTML = `
+              <span class="stat-chip">⏱️ ${Math.ceil(st.timeLeft)}秒</span>
+              <span class="stat-chip stars">${isFev ? "🌈" : "🏆"} ${st.score}</span>
+              <span class="stat-chip coins">🪙 +${st.coins}</span>
+              <span class="stat-chip">${"❤️".repeat(Math.max(0, st.lives))}${"🤍".repeat(Math.max(0, 3 - st.lives))}</span>
+            `;
+          }
+        },
+        onFinish: (res) => {
+          const isNewBest = res.score > (save.highScores.chameleon || 0);
+          if (isNewBest) save.highScores.chameleon = res.score;
+          const bonusXp = Math.round(res.score / 10) + 25;
+          const totalCoins = res.coins + Math.round((res.score / 35) * mult);
+          save.xp += bonusXp;
+          save.coins += totalCoins;
+          save.daily.actionPlayed = (save.daily.actionPlayed || 0) + 1;
+          if (res.maxCombo > save.bestCombo) save.bestCombo = res.maxCombo;
+          const missionCoins = checkDailyMissions();
+          persistSave();
+
+          const rank = res.score >= 1800 ? "S" : res.score >= 1100 ? "A" : res.score >= 600 ? "B" : "C";
+          ui.lastResult = {
+            kind: "chameleon",
+            title: "🦎 えいご カメレオン・キャッチ",
+            score: res.score,
+            rank,
+            isNewBest,
+            caught: res.caught,
             maxCombo: res.maxCombo,
             earnedXp: bonusXp,
             earnedCoins: totalCoins + missionCoins,
@@ -837,7 +949,7 @@
     const isNewBest = sp.correct > (save.highScores.speed || 0);
     if (isNewBest) save.highScores.speed = sp.correct;
 
-    const coins = Math.max(15, sp.correct * 8 + Math.round(sp.score / 80));
+    const coins = Math.round(Math.max(15, sp.correct * 8 + Math.round(sp.score / 80)) * getCoinMult());
     const xp = Math.max(20, sp.correct * 10);
     save.coins += coins;
     save.xp += xp;
@@ -968,9 +1080,41 @@
     `;
   }
 
+  function renderBalanceControlsInner() {
+    const curDiff = getBossDiff();
+    const curMult = getCoinMult();
+    return `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="font-size:13px;font-weight:900;margin-bottom:6px;">👾 ボスの つよさ（いま：${curDiff.emoji} ${esc(curDiff.label)}）</div>
+          <div class="choice-pill-grid">
+            ${META.bossDifficulties.map((d) => `
+              <button class="choice-pill-btn ${d.id === curDiff.id ? "active" : ""}" data-boss-diff="${d.id}">
+                <span style="font-size:14px;font-weight:900;">${d.emoji} ${esc(d.label)}</span>
+                <span style="font-size:10px;font-weight:700;opacity:0.85;">${esc(d.desc)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:900;margin-bottom:6px;">🪙 コインの もらえる量（いま：${curMult}倍）</div>
+          <div class="choice-pill-grid">
+            ${META.coinMultipliers.map((m) => `
+              <button class="choice-pill-btn ${m.value === curMult ? "coin-active" : ""}" data-coin-mult="${m.value}">
+                <span style="font-size:13.5px;font-weight:900;">🪙 ${esc(m.label)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderAdventureTab() {
     const rank = getRankInfo(save.xp);
     const atk = getPlayerAtk();
+    const curDiff = getBossDiff();
+    const curMult = getCoinMult();
     const missions = getDailyMissions();
     const curIsland = META.islands.find((i) => i.id === ui.selectedIsland) || META.islands[0];
     const islandStages = ALL_STAGES.filter((s) => s.island === curIsland.id);
@@ -981,7 +1125,7 @@
     });
 
     const greeting = save.daily.solved === 0
-      ? "さあ 5つの しまを だいぼうけん！モンスターを たおして クリスタルと コインを あつめよう！"
+      ? "さあ 5つの しまを だいぼうけん！新ゲーム「カメレオン・キャッチ」も あそんでみてね！"
       : `すごい！きょう ${save.daily.solved}もん げきは！こうげき力 ${atk} で ボスに いどもう！`;
 
     return `
@@ -1004,6 +1148,19 @@
           <div class="xp-track"><div class="xp-fill" style="width:${rank.pct}%"></div></div>
         </div>
       </section>
+
+      <button id="btn-open-balance" class="balance-bar">
+        <span>⚖️ ボス：<strong>${curDiff.emoji} ${esc(curDiff.label)}</strong> ／ コイン：<strong>🪙 ${curMult}倍</strong></span>
+        <span style="color:var(--orange-dark);white-space:nowrap;">ちょうせい ▶</span>
+      </button>
+
+      <button id="btn-home-chameleon" class="arcade-card arcade-chameleon" style="padding:12px 14px;">
+        <img class="arcade-thumb" src="${ASSETS.chameleonHero}" alt="カメレオン" />
+        <div>
+          <div class="arcade-title" style="font-size:15px;">🦎 NEW! カメレオン・キャッチ</div>
+          <div class="arcade-desc">シタを ビヨーンと のばして えいたんごのムシを 食べよう！色が変わるよ！</div>
+        </div>
+      </button>
 
       <section>
         <div class="section-header">
@@ -1075,7 +1232,7 @@
               <div class="mission-item ${done ? "done" : ""}">
                 <div class="mission-check">${done ? "✓" : ""}</div>
                 <div class="mission-body">
-                  <div class="mission-label">${esc(m.label)} <span style="color:var(--gold-dark);font-size:11px;">+${m.rewardCoins}🪙</span></div>
+                  <div class="mission-label">${esc(m.label)} <span style="color:var(--gold-dark);font-size:11px;">+${Math.round(m.rewardCoins * curMult)}🪙</span></div>
                   <div class="mission-bar-wrap">
                     <div class="mission-track"><div class="mission-fill" style="width:${pct}%"></div></div>
                     <span class="mission-count">${Math.min(m.cur, m.goal)}/${m.goal}</span>
@@ -1090,11 +1247,21 @@
   }
 
   function renderActionTab() {
+    const curMult = getCoinMult();
     return `
       <div class="section-header">
         <h1 class="section-title">⚡ アクション & チャレンジ</h1>
-        <span class="section-sub">コインざくざく！</span>
+        <span class="section-sub">コイン ${curMult}倍ちゅう！</span>
       </div>
+
+      <button id="btn-start-chameleon" class="arcade-card arcade-chameleon">
+        <img class="arcade-thumb" src="${ASSETS.chameleonHero}" alt="カメレオン" />
+        <div>
+          <div class="arcade-title">🦎 えいご カメレオン・キャッチ</div>
+          <div class="arcade-desc">とびまわるムシを シタで パシッ！食べると体の色がへんしん！5コンボで虹色FEVER！</div>
+          <div class="arcade-meta">🏆 ハイスコア：${save.highScores.chameleon || 0} てん</div>
+        </div>
+      </button>
 
       <button id="btn-start-bubble" class="arcade-card arcade-bubble">
         <div class="arcade-ico">🫧</div>
@@ -1132,7 +1299,7 @@
         <div class="arcade-ico">👑</div>
         <div>
           <div class="arcade-title">でんせつの グランドもし（20もん）</div>
-          <div class="arcade-desc">えいけん5きゅう 総しあげバトル！ごうかくで 大量 180🪙 ゲット！</div>
+          <div class="arcade-desc">えいけん5きゅう 総しあげバトル！ごうかくで 大量 ${180 * curMult}🪙 ゲット！</div>
           <div class="arcade-meta">ごうかく回数：${save.grandMockPassed || 0} かい</div>
         </div>
       </button>
@@ -1158,15 +1325,16 @@
 
   function renderGachaTab() {
     const ownedCount = save.ownedCards.length;
+    const totalCards = META.gachaCards.length;
     return `
       <div class="section-header">
         <h1 class="section-title">🎁 おたから ガチャ & ずかん</h1>
-        <span class="section-sub">カード ${ownedCount}/${META.gachaCards.length}</span>
+        <span class="section-sub">カード ${ownedCount}/${totalCards}</span>
       </div>
 
       <div class="pill-tabs">
         <button class="pill-tab ${ui.gachaSubTab === "pull" ? "active" : ""}" data-gacha-tab="pull">🎁 ガチャを まわす</button>
-        <button class="pill-tab ${ui.gachaSubTab === "cards" ? "active" : ""}" data-gacha-tab="cards">🃏 カードずかん (${ownedCount}/36)</button>
+        <button class="pill-tab ${ui.gachaSubTab === "cards" ? "active" : ""}" data-gacha-tab="cards">🃏 カードずかん (${ownedCount}/${totalCards})</button>
       </div>
 
       ${ui.gachaSubTab === "pull" ? `
@@ -1174,7 +1342,7 @@
           <img class="gacha-chest-img ${ui.gachaSpinning ? "spinning" : ""}" src="${ASSETS.gachaChest}" alt="おたからばこ" />
           <div style="font-size:17px;font-weight:900;">✨ でんせつの えいごおたからガチャ ✨</div>
           <div style="font-size:12.5px;font-weight:700;color:var(--text-sub);line-height:1.45;">
-            全36しゅるいの えいごフレーズカードが でるよ！<br />
+            全${totalCards}しゅるいの えいごフレーズカード（URレインボーカメレオン王も！）<br />
             かぶったカードは コインに かんげん されます🪙
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
@@ -1215,6 +1383,7 @@
   function renderShopTab() {
     const claimable = getClaimableAchievementCount();
     const items = META.shopItems.filter((x) => x.slot === ui.shopSlot);
+    const curMult = getCoinMult();
     return `
       <div class="section-header">
         <h1 class="section-title">🎩 きせかえショップ & じっせき</h1>
@@ -1230,7 +1399,7 @@
         <div class="panel-card" style="align-items:center;text-align:center;background:linear-gradient(135deg,#FFF7E4,#F0F9FF);">
           ${renderOwlAvatar(true)}
           <div style="font-size:15px;font-weight:900;">ホーくんの こうげき力：⚔️ ${getPlayerAtk()}</div>
-          <div style="font-size:12px;font-weight:700;color:var(--text-sub);">そうびを かって パワーアップ！バトルの ダメージが ふえるよ！</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-sub);">そうびを かって パワーアップ！つよいボスにも かてるよ！</div>
         </div>
 
         <div class="pill-tabs">
@@ -1264,6 +1433,7 @@
           ${META.achievements.map((a) => {
             const done = a.check(save);
             const claimed = save.claimedAchievements.includes(a.id);
+            const rew = Math.round(a.reward * curMult);
             return `
               <div class="panel-card" style="flex-direction:row;align-items:center;padding:12px;${claimed ? "opacity:0.72;" : ""}">
                 <div style="font-size:30px;flex-shrink:0;">${a.emoji}</div>
@@ -1274,9 +1444,9 @@
                 ${claimed ? `
                   <span style="font-size:11.5px;font-weight:900;color:var(--green-dark);white-space:nowrap;">ゲット済 ✓</span>
                 ` : done ? `
-                  <button class="btn-3d btn-gold" style="width:auto;padding:8px 12px;font-size:12px;white-space:nowrap;" data-claim-ach="${a.id}">+${a.reward}🪙 うけとる</button>
+                  <button class="btn-3d btn-gold" style="width:auto;padding:8px 12px;font-size:12px;white-space:nowrap;" data-claim-ach="${a.id}">+${rew}🪙 うけとる</button>
                 ` : `
-                  <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);white-space:nowrap;">+${a.reward}🪙</span>
+                  <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);white-space:nowrap;">+${rew}🪙</span>
                 `}
               </div>
             `;
@@ -1298,6 +1468,14 @@
     return `
       <div class="section-header">
         <h1 class="section-title">📊 ほごしゃレポート & せってい</h1>
+      </div>
+
+      <div class="panel-card" style="background:linear-gradient(135deg,#FFFBEB,#FFFFFF);border-color:#F5D491;">
+        <div class="section-title" style="font-size:15px;">⚖️ ボスの つよさ・コイン量 ちょうせい</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-sub);">
+          おこさまの ペースに あわせて いつでも じゆうに 変えられます！
+        </div>
+        ${renderBalanceControlsInner()}
       </div>
 
       <div class="panel-card">
@@ -1548,11 +1726,15 @@
             <div class="fighter-name">ホーくん HP ${s.playerHp}</div>
             <div class="hp-bar-wrap"><div class="hp-bar-fill player" style="width:${playerHpPct}%"></div></div>
           </div>
-          <div style="font-size:20px;font-weight:900;color:var(--orange-dark);">VS</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <span style="font-size:19px;font-weight:900;color:var(--orange-dark);">VS</span>
+            <span style="font-size:10px;font-weight:900;background:#FFFFFF;padding:2px 6px;border-radius:99px;border:1px solid var(--border);">${(s.diff || getBossDiff()).emoji} ${esc((s.diff || getBossDiff()).label)}</span>
+          </div>
           <div class="fighter-side">
             <img class="monster-img ${s.monsterHit ? "hit" : ""}" src="${monsterSrc}" alt="${esc(s.boss.name)}" />
             ${s.lastDmg ? `<div class="damage-pop ${s.lastCrit ? "crit" : ""}">${s.lastCrit ? "CRIT! " : ""}-${s.lastDmg}</div>` : ""}
             <div class="fighter-name">${esc(s.boss.name)}</div>
+            <div style="font-size:10px;font-weight:800;color:var(--red-dark);">HP ${s.boss.hp} / ${s.boss.maxHp}</div>
             <div class="hp-bar-wrap"><div class="hp-bar-fill enemy" style="width:${enemyHpPct}%"></div></div>
           </div>
         </div>
@@ -1605,6 +1787,32 @@
     `;
   }
 
+  // --- 🦎 カメレオン・キャッチ画面 ---
+  function renderChameleonScreen() {
+    return `
+      <div class="game-hud">
+        <button id="btn-exit-game" class="icon-btn">✕</button>
+        <div style="font-size:15px;font-weight:900;flex:1;">🦎 えいご カメレオン・キャッチ</div>
+        <span class="stat-chip coins">🪙 ${getCoinMult()}倍</span>
+      </div>
+      <div id="chameleon-hud-strip" style="display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;">
+        <span class="stat-chip">⏱️ 50秒</span>
+        <span class="stat-chip stars">🏆 0</span>
+        <span class="stat-chip coins">🪙 +0</span>
+        <span class="stat-chip">❤️❤️❤️</span>
+      </div>
+      <div id="chameleon-target-box" class="bubble-prompt-bar" style="border-color:#86EFAC;background:#F0FDF4;">
+        <div style="font-size:14px;font-weight:800;">ジャングルへ むかっています...</div>
+      </div>
+      <div class="bubble-canvas-wrap" style="border-color:#4ADE80;background:#DCFCE7;">
+        <canvas id="chameleon-canvas"></canvas>
+      </div>
+      <div style="text-align:center;font-size:12px;font-weight:700;color:var(--text-sub);">
+        💡 とびまわるムシを タップすると シタが ビヨーン！🪲ゴールドムシも ねらおう！
+      </div>
+    `;
+  }
+
   // --- 60秒スピードサバイバル画面 ---
   function renderSpeedScreen() {
     const sp = ui.speedState;
@@ -1647,7 +1855,7 @@
   // --- リザルト画面 ---
   function renderResultScreen() {
     const r = ui.lastResult;
-    const isAction = r.kind === "bubble" || r.kind === "speed";
+    const isAction = r.kind === "bubble" || r.kind === "speed" || r.kind === "chameleon";
     const headline = isAction
       ? `ランク ${r.rank}！すごいぞ！！`
       : r.pct === 100
@@ -1658,7 +1866,9 @@
 
     return `
       <section class="result-card">
-        ${renderOwlAvatar(true)}
+        ${r.kind === "chameleon"
+          ? `<img class="owl-img" style="width:124px;height:124px;border-radius:26px;" src="${ASSETS.chameleonHero}" alt="カメレオン" />`
+          : renderOwlAvatar(true)}
         <div class="result-stars">${"⭐".repeat(r.starsEarned)}${"☆".repeat(3 - r.starsEarned)}</div>
         <h1 class="result-title">${esc(headline)}</h1>
         ${r.isNewBest ? `<div class="result-pass-badge">🏆 NEW RECORD！ハイスコアこうしん！</div>` : ""}
@@ -1714,6 +1924,17 @@
   }
 
   function renderModals() {
+    if (ui.balanceModal) {
+      return `
+        <div class="modal-backdrop" id="modal-close-bg">
+          <div class="modal-card" style="text-align:left;align-items:stretch;">
+            <div style="font-size:17px;font-weight:900;text-align:center;">⚖️ ボスの つよさ・コイン量</div>
+            ${renderBalanceControlsInner()}
+            <button id="btn-modal-ok" class="btn-3d btn-orange" style="margin-top:6px;">これで けってい！</button>
+          </div>
+        </div>
+      `;
+    }
     if (ui.gachaResultCards) {
       return `
         <div class="modal-backdrop" id="modal-close-bg">
@@ -1785,6 +2006,7 @@
     let body = "";
     if (ui.screen === "game") body = renderGameScreen();
     else if (ui.screen === "bubble") body = renderBubbleScreen();
+    else if (ui.screen === "chameleon") body = renderChameleonScreen();
     else if (ui.screen === "speed") body = renderSpeedScreen();
     else if (ui.screen === "result") body = renderResultScreen();
     else {
@@ -1837,6 +2059,13 @@
       el.onclick = () => startStage(el.getAttribute("data-start-stage"));
     });
 
+    const openBal = document.getElementById("btn-open-balance");
+    if (openBal) openBal.onclick = () => { SOUND.tap(); ui.balanceModal = true; render(); };
+
+    const homeCham = document.getElementById("btn-home-chameleon");
+    if (homeCham) homeCham.onclick = startChameleonAction;
+    const bCham = document.getElementById("btn-start-chameleon");
+    if (bCham) bCham.onclick = startChameleonAction;
     const bBubble = document.getElementById("btn-start-bubble");
     if (bBubble) bBubble.onclick = startBubbleAction;
     const bSpeed = document.getElementById("btn-start-speed");
@@ -1847,6 +2076,24 @@
     if (bGrand) bGrand.onclick = () => startMockExam(true);
     const bRev = document.getElementById("btn-start-review");
     if (bRev) bRev.onclick = startReviewMode;
+
+    // ボス強さ・コイン倍率調整
+    document.querySelectorAll("[data-boss-diff]").forEach((el) => {
+      el.onclick = () => {
+        SOUND.pop();
+        save.settings.bossDifficulty = el.getAttribute("data-boss-diff");
+        persistSave();
+        render();
+      };
+    });
+    document.querySelectorAll("[data-coin-mult]").forEach((el) => {
+      el.onclick = () => {
+        SOUND.coin();
+        save.settings.coinMultiplier = Number(el.getAttribute("data-coin-mult")) || 1;
+        persistSave();
+        render();
+      };
+    });
 
     // ガチャ
     document.querySelectorAll("[data-gacha-tab]").forEach((el) => {
@@ -1901,7 +2148,7 @@
         if (!a || save.claimedAchievements.includes(id) || !a.check(save)) return;
         SOUND.unlock();
         save.claimedAchievements.push(id);
-        save.coins += a.reward;
+        save.coins += Math.round(a.reward * getCoinMult());
         SOUND.coin();
         persistSave();
         render();
@@ -1991,7 +2238,8 @@
     if (retryBtn) retryBtn.onclick = () => {
       const r = ui.lastResult;
       if (!r) return;
-      if (r.kind === "bubble") startBubbleAction();
+      if (r.kind === "chameleon") startChameleonAction();
+      else if (r.kind === "bubble") startBubbleAction();
       else if (r.kind === "speed") startSpeedAttack();
       else if (r.isMock) startMockExam(r.isGrandMock);
       else if (r.isReview) { if (save.wrongIds.length) startReviewMode(); else { ui.screen = "tabs"; render(); } }
@@ -2006,9 +2254,9 @@
     const cSpeak = document.getElementById("btn-card-speak");
     if (cSpeak && ui.modalCard) cSpeak.onclick = () => SOUND.speak(ui.modalCard.en, { rate: 0.9, force: true });
     const mOk = document.getElementById("btn-modal-ok");
-    if (mOk) mOk.onclick = () => { SOUND.tap(); ui.modalCard = null; ui.gachaResultCards = null; render(); };
+    if (mOk) mOk.onclick = () => { SOUND.tap(); ui.modalCard = null; ui.gachaResultCards = null; ui.balanceModal = false; render(); };
     const mBg = document.getElementById("modal-close-bg");
-    if (mBg) mBg.onclick = (e) => { if (e.target === mBg) { ui.modalCard = null; ui.gachaResultCards = null; ui.confirmReset = false; render(); } };
+    if (mBg) mBg.onclick = (e) => { if (e.target === mBg) { ui.modalCard = null; ui.gachaResultCards = null; ui.balanceModal = false; ui.confirmReset = false; render(); } };
 
     // 設定
     const setSfx = document.getElementById("set-sfx");

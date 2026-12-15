@@ -76,6 +76,20 @@
       tone(880 * mult, 0.04, 0.09, "triangle", 0.11);
     },
 
+    tongueZap() {
+      if (!this.sfxEnabled) return;
+      tone(280, 0, 0.09, "sine", 0.13, 860);
+      tone(760, 0.06, 0.06, "triangle", 0.09, 440);
+    },
+
+    chameleonEat(combo = 1) {
+      if (!this.sfxEnabled) return;
+      const mult = Math.pow(2, Math.min(combo - 1, 7) / 12);
+      tone(440 * mult, 0, 0.07, "triangle", 0.14, 660 * mult);
+      tone(660 * mult, 0.06, 0.11, "sine", 0.15, 990 * mult);
+      tone(880 * mult, 0.13, 0.18, "triangle", 0.14);
+    },
+
     coin() {
       if (!this.sfxEnabled) return;
       tone(987.77, 0, 0.08, "square", 0.07);

@@ -36,6 +36,7 @@ def build(out_paths):
         "js/data-listening.js",
         "js/sound.js",
         "js/action-bubble.js",
+        "js/action-chameleon.js",
         "js/app.js",
     ]
     scripts_html = "\n".join(f"<script>\n{read_text(p)}\n</script>" for p in js_files)
@@ -49,6 +50,7 @@ def build(out_paths):
         "bossGolem": img_to_data_uri("assets/boss-golem.jpg", 180, 80),
         "bossPhoenix": img_to_data_uri("assets/boss-phoenix.jpg", 180, 80),
         "gachaChest": img_to_data_uri("assets/gacha-chest.jpg", 180, 80),
+        "chameleonHero": img_to_data_uri("assets/chameleon-hero.jpg", 180, 80),
     }
 
     html = f"""<!DOCTYPE html>
